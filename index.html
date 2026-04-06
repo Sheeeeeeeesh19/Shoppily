@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shoppily</title>
+  <link rel="stylesheet" href="index.css">
+  <div class="search-bar">
+  <input 
+    type="text" 
+    id="searchInput" 
+    placeholder="Search for dresses..." 
+    class="search-input" >
+</div>
+</head>
+
+<body>
+
+<h1 class="page-title">Shoppily</h1>
+
+
+<div class="products" id="home">
+
+  <div class="card">
+    <img src="one.jpg">
+    <h3>Red Dress</h3>
+    <p>Slayable every time you wear it </p>
+    <p>$539.99</p>
+    <button onclick="openProduct('Red Dress')">View</button>
+    <button onclick="addToCartDirect('Red Dress', 539.99)">Add to Cart</button>
+  </div>
+
+  <div class="card">
+    <img src="two.jpg">
+    <h3>Blue Dress</h3>
+    <p>Elegant dresses you can wear on a parties</p>
+    <p>$357.99</p>
+    <button onclick="openProduct('Blue Dress')">View</button>
+    <button onclick="addToCartDirect('Blue Dress', 357.99)">Add to Cart</button>
+  </div>
+
+  <div class="card">
+    <img src="three.jpg">
+    <h3>Black Dress</h3>
+    <p>Can wear with your confidence</p>
+    <p>$249.99</p>
+    <button onclick="openProduct('Black Dress')">View</button>
+    <button onclick="addToCartDirect('Black Dress', 249.99)">Add to Cart</button>
+  </div>
+  </div>
+
+  <div id="productPage" style="display:none;">
+
+    <button onclick="goBack()">⬅ Back</button>
+
+  <div class="product-details">
+    
+<div>
+<img id="mainImage" class="main-image">
+  
+<div class="thumbnails">
+<img onclick="changeImg(this)">
+<img onclick="changeImg(this)">
+<img onclick="changeImg(this)">
+</div>
+</div>
+   <div>
+      <h1 id="productName"></h1>
+      <p>$<span id="productPrice"></span></p>
+
+      <label>Qty:</label>
+      <input type="number" id="qty" value="1" min="1">
+      <p>Select Size:</p>
+<div class="size-selector">
+  <button onclick="selectSize(this)">S</button>
+  <button onclick="selectSize(this)">M</button>
+  <button onclick="selectSize(this)">L</button>
+  <button onclick="selectSize(this)">XL</button>
+</div>
+
+<p id="selectedSize">Selected: None</p>
+     
+<div class="review-section">
+  <h2>Customer Reviews</h2>
+
+  <div class="review-form">
+    <input type="text" id="reviewName" placeholder="Your name">
+    
+    <!-- STAR RATING -->
+    <div class="stars" id="starRating">
+      <span onclick="setRating(1)">★</span>
+      <span onclick="setRating(2)">★</span>
+      <span onclick="setRating(3)">★</span>
+      <span onclick="setRating(4)">★</span>
+      <span onclick="setRating(5)">★</span>
+    </div>
+
+    <textarea id="reviewText" placeholder="Write your review..."></textarea>
+    <button onclick="addReview()">Submit Review</button>
+  </div>
+
+  <div id="reviewList" class="review-list"></div>
+</div>
+    
+
+ 
+
+      <br>
+      <button id="addToCartPage">Add to Cart</button>
+    </div>
+
+  </div>
+  </div>
+  <div class="cart">
+    <h2>🛒 Cart</h2>
+    <ul id="cartItems"></ul>
+    <h3>Total: $<span id="total">0</span></h3>
+  </div>
+
+  <script>
+    function searchProducts() {
+    let input = document.getElementById('searchInput').value.toLowerCase();
+    let cards = document.querySelectorAll('.card');
+
+  cards.forEach(card => {
+    let text = card.innerText.toLowerCase();
+    card.style.display = text.includes(input) ? "block" : "none";
+  });
+}
+
+
+document.getElementById('searchInput')
+  .addEventListener('keyup', searchProducts);
+  
+let cart = [];
+let currentProduct = {};
+
+function openProduct(name) {
+  document.getElementById('home').style.display = 'none';
+  document.getElementById('productPage').style.display = 'block';
+
+  document.getElementById('productName').innerText = name;
+
+  let main = document.getElementById("mainImage");
+  let thumbs = document.querySelectorAll(".thumbnails img");
+
+  let price = 0;
+
+  if (name === "Red Dress") {
+    main.src = "one.jpg";
+    thumbs[0].src = "red a.jpg";
+    thumbs[1].src = "red b.jpg";
+    thumbs[2].src = "red c.jpg";
+    price = 539.99;
+
+  } else if (name === "Blue Dress") {
+    main.src = "two.jpg";
+    thumbs[0].src = "blue a.jpg";
+    thumbs[1].src = "blue b.jpg";
+    thumbs[2].src = "blue c.jpg";
+    price = 357.99;
+
+  } else if (name === "Black Dress") {
+    main.src = "three.jpg";
+    thumbs[0].src = "black a.jpg"; 
+    thumbs[1].src = "black b.jpg";
+    thumbs[2].src = "black c.jpg";
+    price = 249.99;
+  }
+
+  document.getElementById('productPrice').innerText = price;
+
+  currentProduct = { name, price };
+}
+
+function goBack() {
+  document.getElementById('home').style.display = 'grid';
+  document.getElementById('productPage').style.display = 'none';
+}
+
+
+function changeImg(el) {
+  document.getElementById("mainImage").src = el.src;
+}
+
+document.getElementById("addToCartPage").addEventListener("click", () => {
+  let qty = parseInt(document.getElementById("qty").value);
+
+  for (let i = 0; i < qty; i++) {
+    cart.push({ ...currentProduct });
+  }
+
+  updateCart();
+});
+
+
+function addToCartDirect(name, price) {
+  cart.push({ name, price });
+  updateCart();
+}
+
+
+function updateCart() {
+  const list = document.getElementById('cartItems');
+  list.innerHTML = '';
+
+  let total = 0;
+
+  cart.forEach((item, index) => {
+    total += item.price;
+
+    const li = document.createElement('li');
+    li.textContent = item.name + ' - $' + item.price;
+
+    const btn = document.createElement('button');
+    btn.textContent = 'Remove';
+    btn.onclick = () => {
+      cart.splice(index, 1);
+      updateCart();
+    };
+
+    li.appendChild(btn);
+    list.appendChild(li);
+  });
+
+  document.getElementById('total').innerText = total.toFixed(2);
+}
+function addReview() {
+  let name = document.getElementById("reviewName").value;
+  let text = document.getElementById("reviewText").value;
+
+  if (name === "" || text === "") {
+    alert("Please fill in all fields");
+    return;
+  }
+
+  let reviewList = document.getElementById("reviewList");
+
+  let review = document.createElement("div");
+  review.classList.add("review-item");
+
+  review.innerHTML = "<strong>" + name + "</strong><p>" + text + "</p>";
+
+  reviewList.appendChild(review);
+
+
+  document.getElementById("reviewName").value = "";
+  document.getElementById("reviewText").value = "";
+}
+let currentRating = 0;
+
+function setRating(rating) {
+  currentRating = rating;
+
+  let stars = document.querySelectorAll("#starRating span");
+
+  stars.forEach((star, index) => {
+    if (index < rating) {
+      star.classList.add("active");
+    } else {
+      star.classList.remove("active");
+    }
+  });
+}
+
+function addReview() {
+  let name = document.getElementById("reviewName").value;
+  let text = document.getElementById("reviewText").value;
+
+  if (name === "" || text === "" || currentRating === 0) {
+    alert("Please fill all fields and select rating");
+    return;
+  }
+
+  let reviewList = document.getElementById("reviewList");
+
+  let review = document.createElement("div");
+  review.classList.add("review-item");
+
+ 
+  let starsHTML = "";
+  for (let i = 0; i < currentRating; i++) {
+    starsHTML += "★";
+  }
+
+  review.innerHTML = `
+    <strong>${name}</strong>
+    <div class="stars">${starsHTML}</div>
+    <p>${text}</p>
+  `;
+
+  reviewList.appendChild(review);
+
+  
+  document.getElementById("reviewName").value = "";
+  document.getElementById("reviewText").value = "";
+  currentRating = 0;
+
+  document.querySelectorAll("#starRating span").forEach(star => {
+    star.classList.remove("active");
+  });
+}
+let selectedSize = null;
+
+function selectSize(btn) {
+  let buttons = document.querySelectorAll(".size-selector button");
+
+
+  buttons.forEach(b => b.classList.remove("active"));
+
+  
+  btn.classList.add("active");
+
+  selectedSize = btn.innerText;
+
+  document.getElementById("selectedSize").innerText =
+    "Selected: " + selectedSize;
+}
+</script>
+
+</body>
+</html>
